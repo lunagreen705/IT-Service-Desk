@@ -13,7 +13,7 @@
 <div id="metrics" class="metrics"></div>
 <div class="grid">
 <section class="card wide"><div class="section-head"><h2>工單列表</h2><span class="muted" id="count"></span></div>
-<form id="filters"><label>搜尋<input name="q" placeholder="標題 / 設備編號" maxlength="120"></label><label>狀態<select name="status"><option value="">全部狀態</option><option value="Open">Open</option><option value="Assigned">Assigned</option><option value="InProgress">InProgress</option><option value="Resolved">Resolved</option><option value="Closed">Closed</option></select></label><button class="secondary">篩選</button></form>
+<form id="filters"><label>搜尋<input name="q" placeholder="標題 / 設備編號" maxlength="120"></label><label>狀態<select name="status" aria-label="狀態"><option value="">全部狀態</option><option value="Open">Open</option><option value="Assigned">Assigned</option><option value="InProgress">InProgress</option><option value="Resolved">Resolved</option><option value="Closed">Closed</option></select></label><button class="secondary">篩選</button></form>
 <div class="table-wrap"><table><thead><tr><th>工單</th><th>設備</th><th>優先級</th><th>狀態</th><th>負責人</th><th>更新時間</th></tr></thead><tbody id="tickets"></tbody></table></div>
 <div class="pagination"><button id="previous" class="secondary">上一頁</button><span id="page"></span><button id="next" class="secondary">下一頁</button></div></section>
 <section class="card"><div class="section-head"><h2>設備清冊</h2><button id="newAsset" class="secondary" hidden>＋ 新增</button></div><div id="assets"></div></section>
