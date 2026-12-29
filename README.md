@@ -70,8 +70,3 @@ GitHub Actions 分成 SQLite + 真實 Chromium、SQL Server 容器兩個驗收�
 - [架構、資料模型與權限](docs/architecture.md)
 - [面試操作劇本與學習指南](docs/portfolio.md)
 - [驗收範圍與已知限制](docs/acceptance.md)
-
-## 資料與程式來源
-虛構示範資料，AI 協助開發。本專案用於學習、驗收與技術展示；
-求職面試時請誠實說明 AI 參與範圍，親自執行並熟悉程式。
-未設定對外開放授權；倉庫先以私人方式交付。
