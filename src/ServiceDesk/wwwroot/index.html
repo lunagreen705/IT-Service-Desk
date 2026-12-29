@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IT Service Desk｜企業設備報修</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><a class="brand" href="/">IT<span>desk</span><small>企業資訊服務台</small></a><div id="session" hidden><span id="person"></span><button id="logout" class="secondary">登出</button></div></header>
+<main>
+<section id="login" class="login">
+<div class="hero"><div class="eyebrow">IT OPERATIONS / SERVICE DESK</div><h1>讓每一次報修，<br>都有清楚的進度。</h1><p>一站式設備支援、工單分派與維修履歷。</p><div class="hero-index">01　報修　　02　追蹤　　03　結案</div></div>
+<form id="loginForm" class="card"><div class="eyebrow">WORKSPACE ACCESS</div><h2>登入服務台</h2><label>帳號<input name="username" autocomplete="username" required maxlength="64"></label><label>密碼<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button>登入</button><p class="muted">示範環境帳號與啟動方式請參閱專案 README。</p></form>
+</section>
+<div id="workspace" hidden>
+<div class="intro"><div><div class="eyebrow">WORKSPACE / IT OPERATIONS</div><h1>工單管理中心</h1><p>從故障回報到確認結案，完整保留處理過程。</p></div><button id="newTicket">＋ 新增報修</button></div>
+<div id="metrics" class="metrics"></div>
+<div class="grid">
+<section class="card wide"><div class="section-head"><h2>工單列表</h2><span class="muted" id="count"></span></div>
+<form id="filters"><label>搜尋<input name="q" placeholder="標題 / 設備編號" maxlength="120"></label><label>狀態<select name="status"><option value="">全部狀態</option><option>Open</option><option>Assigned</option><option>InProgress</option><option>Resolved</option><option>Closed</option></select></label><button class="secondary">篩選</button></form>
+<div class="table-wrap"><table><thead><tr><th>工單</th><th>設備</th><th>優先級</th><th>狀態</th><th>負責人</th><th>更新時間</th></tr></thead><tbody id="tickets"></tbody></table></div>
+<div class="pagination"><button id="previous" class="secondary">上一頁</button><span id="page"></span><button id="next" class="secondary">下一頁</button></div></section>
+<section class="card"><div class="section-head"><h2>設備清冊</h2><button id="newAsset" class="secondary" hidden>＋ 新增</button></div><div id="assets"></div></section>
+</div>
+</div>
+<p id="message" role="status" aria-live="polite" class="message" hidden></p>
+</main>
+<dialog id="modal"><div class="section-head"><h2 id="modalTitle"></h2><button id="closeModal" class="secondary" aria-label="關閉">×</button></div><div id="modalBody"></div></dialog>
+<footer>IT SERVICE DESK　·　Portfolio / ASP.NET Core × SQL Server</footer>
+</body>
+</html>

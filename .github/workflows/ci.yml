@@ -1,0 +1,78 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://127.0.0.1:5080
+      Database__Provider: Sqlite
+      ConnectionStrings__Desk: Data Source=/tmp/desk-ci.db
+      Demo__Initialize: "true"
+      Demo__Password: CI-only-Demo-Pass-2026!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build src/ServiceDesk -c Release
+      - name: Install browser testing dependency
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Start server and test
+        shell: bash
+        run: |
+          dotnet run --project src/ServiceDesk -c Release --no-build > /tmp/desk.log 2>&1 &
+          pid=$!
+          trap 'cat /tmp/desk.log; kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..45}; do curl -fsS http://127.0.0.1:5080/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:5080/health
+          python tests/smoke.py
+          python tests/browser.py
+      - name: Publish
+        run: dotnet publish src/ServiceDesk -c Release --no-build -o /tmp/desk-publish
+  sql-server:
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: CI-only_Sql-Pass-2026!
+        ports:
+          - 1433:1433
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://127.0.0.1:5080
+      Database__Provider: SqlServer
+      ConnectionStrings__Desk: Server=127.0.0.1,1433;Database=ServiceDeskCI;User Id=sa;Password=CI-only_Sql-Pass-2026!;Encrypt=True;TrustServerCertificate=True;Connect Timeout=8
+      Demo__Initialize: "true"
+      Demo__Password: CI-only-Demo-Pass-2026!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/ServiceDesk -c Release
+      - name: Wait for SQL Server
+        run: |
+          for i in {1..40}; do
+            if docker exec ${{ job.services.sql.id }} /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'CI-only_Sql-Pass-2026!' -Q 'SELECT 1'; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Test real SQL Server
+        run: |
+          dotnet run --project src/ServiceDesk -c Release --no-build > /tmp/desk.log 2>&1 &
+          pid=$!
+          trap 'cat /tmp/desk.log; kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..50}; do curl -fsS http://127.0.0.1:5080/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:5080/health
+          python tests/smoke.py
