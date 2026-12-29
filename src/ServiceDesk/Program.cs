@@ -94,7 +94,8 @@ api.MapPost("/logout", async (HttpContext ctx) => { await ctx.SignOutAsync(); re
 api.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { id = UserId(user), displayName = user.Identity!.Name, role = UserRole(user), department = Dept(user) }));
 api.MapGet("/assets", async (DeskDb db, ClaimsPrincipal user) => {
     var q = db.Assets.AsNoTracking();
-    if (!Roles.IsStaff(UserRole(user))) q = q.Where(a => a.Department == Dept(user));
+    var department = Dept(user);
+    if (!Roles.IsStaff(UserRole(user))) q = q.Where(a => a.Department == department);
     return Results.Ok(await q.OrderBy(x => x.Tag).ToListAsync());
 });
 api.MapPost("/assets", async (NewAsset req, DeskDb db, ClaimsPrincipal user) => {
@@ -196,9 +197,12 @@ static bool Valid(string? value, int max) => !string.IsNullOrWhiteSpace(value) &
 static int UserId(ClaimsPrincipal u) => int.Parse(u.FindFirstValue(ClaimTypes.NameIdentifier)!);
 static string UserRole(ClaimsPrincipal u) => u.FindFirstValue(ClaimTypes.Role)!;
 static string Dept(ClaimsPrincipal u) => u.FindFirstValue("department")!;
-static IQueryable<Ticket> Visible(DeskDb db, ClaimsPrincipal u) =>
-    Roles.IsStaff(UserRole(u)) ? db.Tickets : db.Tickets.Where(t => t.RequesterId == UserId(u));
+static IQueryable<Ticket> Visible(DeskDb db, ClaimsPrincipal u) {
+    var id = UserId(u);
+    return Roles.IsStaff(UserRole(u)) ? db.Tickets : db.Tickets.Where(t => t.RequesterId == id);
+}
 static async Task<IResult> SaveVersion(DeskDb db, Ticket t) {
     try { await db.SaveChangesAsync(); return Results.Ok(new { t.Revision, t.Status }); }
     catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "工單已被其他人更新，請重新載入。" }); }
 }
+
