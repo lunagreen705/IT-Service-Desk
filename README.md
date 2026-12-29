@@ -1,5 +1,7 @@
 # IT Service Desk｜企業 IT 設備報修管理系統
 
+**版本 0.1.0｜求職展示 MVP**
+
 求職作品：以中小企業行政、財務與資訊部門的設備報修流程為例，實作
 員工回報、資訊人員處理、管理員維護設備、工單歷史及即時統計。
 示範資料為虛構；不是已於真實企業使用的正式產品。
@@ -62,7 +64,7 @@ python tests/browser.py
 ```
 GitHub Actions 分成 SQLite + 真實 Chromium、SQL Server 容器兩個驗收工作。
 驗收腳本會建立新工單和設備，需使用新測試資料庫，不可對正式資料執行。
-查看實際結果：[CI](https://github.com/lunagreen705/IT-Service-Desk/actions)。
+查看實際結果：[CI](https://github.com/lunagreen705/IT-Service-Desk/actions)。最新成功的 SQLite 工作亦提供 `desk-ui-screenshots` 下載檔，包含實際工作台、處理歷程與手機版畫面。
 
 ## 工程設計
 - [架構、資料模型與權限](docs/architecture.md)

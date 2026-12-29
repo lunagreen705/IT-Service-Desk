@@ -98,6 +98,11 @@ api.MapGet("/assets", async (DeskDb db, ClaimsPrincipal user) => {
     if (!Roles.IsStaff(UserRole(user))) q = q.Where(a => a.Department == department);
     return Results.Ok(await q.OrderBy(x => x.Tag).ToListAsync());
 });
+api.MapGet("/assets/{id:int}", async (int id, DeskDb db, ClaimsPrincipal user) => {
+    var asset = await db.Assets.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id);
+    if (asset is null || (!Roles.IsStaff(UserRole(user)) && asset.Department != Dept(user))) return Results.NotFound();
+    return Results.Ok(asset);
+});
 api.MapPost("/assets", async (NewAsset req, DeskDb db, ClaimsPrincipal user) => {
     if (UserRole(user) != Roles.Admin) return Results.Forbid();
     if (!Valid(req.Tag, 32) || !Valid(req.Name, 100) || !Valid(req.Department, 80) || !Valid(req.Category, 40))

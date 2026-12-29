@@ -50,6 +50,7 @@ stateDiagram-v2
 | POST | /api/login、/api/logout | 登入／登出 |
 | GET | /api/me | 會話資訊 |
 | GET、POST | /api/assets | 設備清單、新增 |
+| GET | /api/assets/{id} | 單一設備（同一權限範圍） |
 | GET | /api/staff | 可指派資訊人員 |
 | GET、POST | /api/tickets | 分頁搜尋、新增 |
 | GET | /api/tickets/{id} | 明細及歷程 |

@@ -45,6 +45,8 @@ mine = employee.call("/api/assets")
 theirs = other.call("/api/assets")
 assert mine and theirs and all(x["department"] == e["department"] for x in mine)
 assert len(tech.call("/api/assets")) >= 4
+assert employee.call("/api/assets/"+str(mine[0]["id"]))["tag"] == mine[0]["tag"]
+employee.call("/api/assets/"+str(theirs[0]["id"]),404)
 assert employee.call("/api/staff",403) == b""
 employee.call("/api/assets",403,"POST",{"tag":"BAD","name":"Bad","department":"行政部","category":"電腦"})
 admin.call("/api/assets",201,"POST",{"tag":"CI-009","name":"測試電腦","department":e["department"],"category":"電腦"})
@@ -61,6 +63,8 @@ other.call(path+"/comments",404,"POST",{"revision":ticket["revision"],"text":"Fo
 employee.call(path+"/comments",400,"POST",{"revision":ticket["revision"],"text":"No CSRF"}, csrf=False)
 employee.call(path+"/transition",400,"POST",{"revision":ticket["revision"],"status":"Assigned","assigneeId":t["id"]})
 assert employee.call("/api/tickets?q=QA")["total"] == 1
+assert employee.call("/api/tickets?status=Open&q=QA")["total"] == 1
+assert employee.call("/api/tickets?status=Closed&q=QA")["total"] == 0
 assert employee.call("/api/dashboard")["urgent"] == 1
 rev = employee.call(path+"/comments",200,"POST",{"revision":ticket["revision"],"text":"補充網路線測試"})["revision"]
 tech.call(path+"/transition",409,"POST",{"revision":ticket["revision"],"status":"Assigned","assigneeId":t["id"]})
@@ -74,6 +78,7 @@ tech.call(path+"/transition",400,"POST",{"revision":rev,"status":"Closed"})
 rev = employee.call(path+"/transition",200,"POST",{"revision":rev,"status":"Closed"})["revision"]
 detail = employee.call(path)
 assert detail["status"] == "Closed" and detail["assigneeId"] == t["id"]
+assert employee.call("/api/tickets?status=Closed&q=QA")["total"] == 1
 assert len(detail["events"]) == 6, detail["events"]
 assert detail["description"] == "網路介面測試 <script>"
 assert employee.call("/api/dashboard")["urgent"] == 0
