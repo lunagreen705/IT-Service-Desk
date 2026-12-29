@@ -1,8 +1,14 @@
 """Real Chromium end-to-end: create a ticket and verify UI state."""
 import os
+from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 base=os.environ.get("DESK_URL","http://127.0.0.1:5080")
 password=os.environ["Demo__Password"]
+screenshot_dir=os.environ.get("DESK_SCREENSHOTS")
+def screenshot(page,name):
+    if screenshot_dir:
+        Path(screenshot_dir).mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(Path(screenshot_dir)/name),full_page=True)
 with sync_playwright() as p:
     browser=p.chromium.launch()
     page=browser.new_page(viewport={"width":1300,"height":850})
@@ -13,6 +19,8 @@ with sync_playwright() as p:
     page.locator('[name=password]').fill(password)
     page.get_by_role("button",name="登入",exact=True).click()
     expect(page.get_by_role("heading",name="工單管理中心")).to_be_visible()
+    expect(page.get_by_role("button",name="新增報修")).to_be_enabled()
+    screenshot(page,"01-employee-dashboard.png")
     page.get_by_role("button",name="新增報修").click()
     page.get_by_label("問題標題").fill("瀏覽器驗收：螢幕無訊號")
     page.get_by_label("問題描述").fill("<script>alert(1)</script> HDMI 線測試")
@@ -38,9 +46,11 @@ with sync_playwright() as p:
     page.get_by_label("處理紀錄").fill("重新插拔 HDMI 後恢復")
     page.get_by_role("button",name="更新狀態").click()
     expect(page.locator("dialog .ticket-meta")).to_contain_text("待確認")
+    screenshot(page,"02-ticket-history.png")
     page.get_by_role("button",name="關閉").click()
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    screenshot(page,"03-mobile-dashboard.png")
     assert not errors, errors
     browser.close()
 print("DESK_BROWSER_OK: employee-to-technician workflow, literal text safety, mobile layout")

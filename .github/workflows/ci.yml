@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   sqlite:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://127.0.0.1:5080
@@ -34,11 +34,17 @@ jobs:
           for i in {1..45}; do curl -fsS http://127.0.0.1:5080/health && break; sleep 2; done
           curl -fsS http://127.0.0.1:5080/health
           python tests/smoke.py
-          python tests/browser.py
+          DESK_SCREENSHOTS=/tmp/desk-screenshots python tests/browser.py
+      - name: Upload UI walkthrough screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: desk-ui-screenshots
+          path: /tmp/desk-screenshots/*.png
+          if-no-files-found: error
       - name: Publish
         run: dotnet publish src/ServiceDesk -c Release --no-build -o /tmp/desk-publish
   sql-server:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       sql:
         image: mcr.microsoft.com/mssql/server:2022-latest
